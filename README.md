@@ -2,7 +2,13 @@
 
 Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu einem festen Anzeigegerät für zwei Webseiten macht. Die beiden Seiten laufen im Querformat nebeneinander im Vollbild, getrennt durch einen verschiebbaren Balken. DuoView läuft als Launcher und erholt sich selbst von WLAN-Aussetzern, Server-Neustarts und abgestürzten WebView-Prozessen.
 
-<!-- SCREENSHOTS -->
+![Hauptansicht mit eingeblendeter Werkzeugleiste links](screenshots/hauptansicht-werkzeugleiste.png)
+
+| Fehler mit automatischem Neuladen | Einstellungen |
+|---|---|
+| ![Fehler-Overlay](screenshots/fehler-overlay.png) | ![Einstellungen](screenshots/einstellungen.png) |
+
+*Aufgenommen im Emulator mit Fire-HD-8-Profil (Android 9, 1280×800, 213 dpi) und zwei lokalen Testseiten.*
 
 ## Funktionen
 
@@ -31,7 +37,7 @@ adb install -r duoview-1.0.0.apk
 adb shell cmd package set-home-activity app.duoview/.MainActivity
 ```
 
-Danach führt die Home-Taste zu DuoView. Auch ohne diesen Schritt startet DuoView nach dem Einschalten von selbst. Das übernimmt der Boot-Receiver, abschaltbar unter Einstellungen → Verhalten.
+Danach führt die Home-Taste zu DuoView. Ohne adb geht es auch auf dem Tablet: Drückt man nach der Installation Home, bietet Android beide Launcher zur Auswahl an. Fire OS unterdrückt diese Auswahl aber oft, dann bleibt der adb-Weg. Auch ohne diesen Schritt startet DuoView nach dem Einschalten von selbst. Das übernimmt der Boot-Receiver, abschaltbar unter Einstellungen → Verhalten.
 
 ### Zurück zum Fire-Launcher
 

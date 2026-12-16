@@ -388,7 +388,18 @@ class PaneView(context: Context, val side: Side) : FrameLayout(context) {
     }
 
     private fun describe(error: WebResourceError): String {
-        val text = when (error.errorCode) {
+        val description = error.description?.toString().orEmpty()
+        val text = when {
+            // Chromium meldet fehlendes Netz als ERROR_HOST_LOOKUP; das wäre als „DNS“ irreführend.
+            "INTERNET_DISCONNECTED" in description || "NETWORK_CHANGED" in description -> "Keine Netzwerkverbindung (WLAN prüfen)."
+            "ADDRESS_UNREACHABLE" in description -> "Server im Netz nicht erreichbar."
+            else -> describeCode(error.errorCode)
+        }
+        return "$text\n$description"
+    }
+
+    private fun describeCode(code: Int): String =
+        when (code) {
             WebViewClient.ERROR_HOST_LOOKUP -> "Server nicht gefunden (DNS)."
             WebViewClient.ERROR_CONNECT -> "Verbindung zum Server fehlgeschlagen."
             WebViewClient.ERROR_TIMEOUT -> "Zeitüberschreitung beim Laden."
@@ -396,8 +407,6 @@ class PaneView(context: Context, val side: Side) : FrameLayout(context) {
             WebViewClient.ERROR_IO -> "Netzwerkfehler beim Laden."
             else -> "Ladefehler."
         }
-        return "$text\n${error.description}"
-    }
 
     // ---- Periodischer Reload -------------------------------------------------------------
 
