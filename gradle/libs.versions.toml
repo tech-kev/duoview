@@ -1,0 +1,18 @@
+[versions]
+agp = "9.5.3"
+coreKtx = "1.17.0"
+appcompat = "1.7.1"
+preference = "1.2.1"
+junit = "4.13.2"
+json = "20250517"
+
+[libraries]
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-preference = { module = "androidx.preference:preference-ktx", version.ref = "preference" }
+junit = { module = "junit:junit", version.ref = "junit" }
+# org.json aus android.jar ist in Unit-Tests nur ein Stub, daher die echte Implementierung.
+json = { module = "org.json:json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

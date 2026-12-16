@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="divider_color_names">
+        <item>Dunkelgrau</item>
+        <item>Schwarz</item>
+        <item>Hellgrau</item>
+        <item>Weiß</item>
+        <item>Blau</item>
+        <item>Orange</item>
+    </string-array>
+    <!-- Muss zu ConfigSchema.DIVIDER_COLORS passen -->
+    <string-array name="divider_color_values">
+        <item>#FF424242</item>
+        <item>#FF000000</item>
+        <item>#FF9E9E9E</item>
+        <item>#FFFFFFFF</item>
+        <item>#FF1E88E5</item>
+        <item>#FFFB8C00</item>
+    </string-array>
+
+    <string-array name="orientation_names">
+        <item>Querformat (fest)</item>
+        <item>Querformat, beide Richtungen (Sensor)</item>
+        <item>Frei drehbar (Sensor)</item>
+    </string-array>
+    <string-array name="orientation_values">
+        <item>landscape</item>
+        <item>sensor_landscape</item>
+        <item>sensor</item>
+    </string-array>
+
+    <string-array name="toolbar_mode_names">
+        <item>Automatisch ausblenden</item>
+        <item>Immer sichtbar</item>
+        <item>Nie (nur Notausgang-Geste)</item>
+    </string-array>
+    <string-array name="toolbar_mode_values">
+        <item>auto</item>
+        <item>always</item>
+        <item>never</item>
+    </string-array>
+
+    <string-array name="hide_seconds_names">
+        <item>3 Sekunden</item>
+        <item>5 Sekunden</item>
+        <item>10 Sekunden</item>
+        <item>20 Sekunden</item>
+        <item>1 Minute</item>
+    </string-array>
+    <string-array name="hide_seconds_values">
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>60</item>
+    </string-array>
+
+    <string-array name="periodic_reload_names">
+        <item>Aus</item>
+        <item>Alle 5 Minuten</item>
+        <item>Alle 15 Minuten</item>
+        <item>Alle 30 Minuten</item>
+        <item>Jede Stunde</item>
+        <item>Alle 2 Stunden</item>
+        <item>Alle 6 Stunden</item>
+        <item>Alle 12 Stunden</item>
+        <item>Einmal am Tag</item>
+    </string-array>
+    <string-array name="periodic_reload_values">
+        <item>0</item>
+        <item>5</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>360</item>
+        <item>720</item>
+        <item>1440</item>
+    </string-array>
+</resources>

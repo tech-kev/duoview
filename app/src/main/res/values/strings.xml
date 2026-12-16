@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DuoView</string>
+    <string name="settings_title">DuoView – Einstellungen</string>
+
+    <string name="placeholder_title">Keine Seite eingestellt</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="reload_now">Jetzt neu laden</string>
+    <string name="side_left">Links</string>
+    <string name="side_right">Rechts</string>
+
+    <string name="tb_back">Zurück</string>
+    <string name="tb_forward">Vor</string>
+    <string name="tb_reload">Neu laden</string>
+    <string name="tb_hard_reload">Neu laden ohne Cache</string>
+    <string name="tb_home">Startseite</string>
+    <string name="tb_zoom_out">Verkleinern</string>
+    <string name="tb_zoom_in">Vergrößern</string>
+    <string name="tb_reload_all">Beide neu laden</string>
+    <string name="tb_settings">Einstellungen</string>
+    <string name="tb_close">Leiste ausblenden</string>
+    <string name="tb_show">Werkzeugleiste einblenden</string>
+
+    <string name="error_title">%1$s: Seite nicht erreichbar</string>
+    <string name="error_crashed_title">%1$s: Anzeige abgestürzt</string>
+    <string name="error_webview_title">%1$s: WebView nicht verfügbar</string>
+    <string name="error_countdown">Neuer Versuch in %1$d s</string>
+    <string name="error_loading">Wird geladen …</string>
+    <string name="error_no_auto_reload">Automatisches Neuladen ist ausgeschaltet.</string>
+    <string name="zoom_value">%1$d %%</string>
+
+    <string name="pin_title">PIN eingeben</string>
+    <string name="pin_wrong">Falsche PIN</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+</resources>

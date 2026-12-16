@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Defaults stehen bewusst nicht hier, sondern in ConfigSchema (Config.ensureDefaults schreibt sie). -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Seiten" app:iconSpaceReserved="false">
+        <EditTextPreference
+            app:key="left_url"
+            app:title="Adresse links"
+            app:dialogMessage="z. B. http://192.168.0.50:3000 – ohne http:// wird http:// ergänzt. Leer lassen = keine Seite."
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="left_label"
+            app:title="Beschriftung links"
+            app:dialogMessage="Erscheint in der Werkzeugleiste und in Fehlermeldungen, z. B. „Planer“."
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="right_url"
+            app:title="Adresse rechts"
+            app:dialogMessage="z. B. http://192.168.0.51 – ohne http:// wird http:// ergänzt. Leer lassen = keine Seite."
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="right_label"
+            app:title="Beschriftung rechts"
+            app:dialogMessage="Erscheint in der Werkzeugleiste und in Fehlermeldungen, z. B. „Waage“."
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="swap_panes"
+            app:title="Seiten tauschen"
+            app:summary="Vertauscht links und rechts inklusive aller Seiten-Einstellungen"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Layout" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            app:key="split_percent"
+            app:title="Teilung (Anteil links in %)"
+            app:min="20"
+            android:max="80"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="split_reset"
+            app:title="50/50"
+            app:summary="Teilung zurücksetzen (geht auch per Doppeltipp auf den Balken)"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="divider_width_dp"
+            app:title="Balkenbreite (dp)"
+            app:summary="Sichtbare Linie; die Greiffläche ist immer 24 dp breit"
+            app:min="1"
+            android:max="16"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="divider_color"
+            app:title="Balkenfarbe"
+            app:entries="@array/divider_color_names"
+            app:entryValues="@array/divider_color_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="live_drag"
+            app:title="Live-Ziehen"
+            app:summary="Seiten passen sich schon beim Ziehen an. Aus = nur der Balken bewegt sich, angewandt wird beim Loslassen (flüssiger)."
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="orientation"
+            app:title="Ausrichtung"
+            app:entries="@array/orientation_names"
+            app:entryValues="@array/orientation_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Werkzeugleiste" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="toolbar_mode"
+            app:title="Modus"
+            app:entries="@array/toolbar_mode_names"
+            app:entryValues="@array/toolbar_mode_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="toolbar_hide_seconds"
+            app:title="Ausblenden nach"
+            app:entries="@array/hide_seconds_names"
+            app:entryValues="@array/hide_seconds_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="escape_hint"
+            app:title="Notausgang"
+            app:summary="5× schnell oben rechts in die Ecke tippen öffnet immer die Einstellungen."
+            app:selectable="false"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:key="cat_display_left" app:title="Anzeige links" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            app:key="left_zoom"
+            app:title="Zoom (%)"
+            app:min="30"
+            android:max="300"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="left_text_zoom"
+            app:title="Textgröße (%)"
+            app:summary="Hilft, wenn die Seite Zoomen sperrt"
+            app:min="50"
+            android:max="300"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="left_desktop_ua"
+            app:title="Desktop-Ansicht"
+            app:summary="Meldet sich als Desktop-Browser"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:key="cat_display_right" app:title="Anzeige rechts" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            app:key="right_zoom"
+            app:title="Zoom (%)"
+            app:min="30"
+            android:max="300"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="right_text_zoom"
+            app:title="Textgröße (%)"
+            app:summary="Hilft, wenn die Seite Zoomen sperrt"
+            app:min="50"
+            android:max="300"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="right_desktop_ua"
+            app:title="Desktop-Ansicht"
+            app:summary="Meldet sich als Desktop-Browser"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Verhalten" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="keep_screen_on"
+            app:title="Bildschirm anlassen"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="auto_reload_on_error"
+            app:title="Bei Ladefehler automatisch neu laden"
+            app:summary="Nach 5 s, dann immer länger warten, höchstens 60 s"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="reload_on_network"
+            app:title="Neu laden, wenn das WLAN zurückkommt"
+            app:summary="Gilt für Seiten, die gerade einen Fehler zeigen"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="start_on_boot"
+            app:title="Nach dem Einschalten starten"
+            app:summary="Öffnet DuoView nach dem Hochfahren, auch wenn Fire OS die Launcher-Wahl ignoriert"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Verbindung links" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="left_periodic_reload_min"
+            app:title="Regelmäßig neu laden"
+            app:entries="@array/periodic_reload_names"
+            app:entryValues="@array/periodic_reload_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="left_accept_insecure_certs"
+            app:title="Unsichere Zertifikate akzeptieren"
+            app:summary="Nur für den Server dieser Seite. Achtung: schaltet die Zertifikatsprüfung ab."
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="left_auth_user"
+            app:title="Basic-Auth: Benutzer"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="left_auth_password"
+            app:title="Basic-Auth: Passwort"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Verbindung rechts" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="right_periodic_reload_min"
+            app:title="Regelmäßig neu laden"
+            app:entries="@array/periodic_reload_names"
+            app:entryValues="@array/periodic_reload_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="right_accept_insecure_certs"
+            app:title="Unsichere Zertifikate akzeptieren"
+            app:summary="Nur für den Server dieser Seite. Achtung: schaltet die Zertifikatsprüfung ab."
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="right_auth_user"
+            app:title="Basic-Auth: Benutzer"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="right_auth_password"
+            app:title="Basic-Auth: Passwort"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Daten" app:iconSpaceReserved="false">
+        <Preference
+            app:key="clear_cache"
+            app:title="Cache leeren"
+            app:summary="Beide Seiten werden danach neu geladen"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="clear_cookies"
+            app:title="Cookies und Speicher löschen"
+            app:summary="Löscht Cookies, Local Storage und gespeicherte Anmeldungen der Seiten"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="export_config"
+            app:title="Konfiguration exportieren"
+            app:summary="Als JSON-Datei speichern (ohne PIN, mit Basic-Auth-Zugangsdaten)"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="import_config"
+            app:title="Konfiguration importieren"
+            app:summary="JSON-Datei laden und Einstellungen überschreiben"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Schutz" app:iconSpaceReserved="false">
+        <Preference
+            app:key="pin_set"
+            app:title="PIN für Einstellungen"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="pin_remove"
+            app:title="PIN entfernen"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="System / Ausbruch" app:iconSpaceReserved="false">
+        <Preference
+            app:key="open_fire_launcher"
+            app:title="Fire-Launcher öffnen"
+            app:summary="Startet den normalen Fire-Startbildschirm"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="change_launcher"
+            app:title="Standard-Launcher ändern"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="open_android_settings"
+            app:title="Android-Einstellungen öffnen"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="exit_app"
+            app:title="App beenden"
+            app:summary="Ist DuoView Standard-Launcher, startet Android es beim Home-Button wieder"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="version"
+            app:title="Version"
+            app:selectable="false"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

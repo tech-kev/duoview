@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <FrameLayout
+        android:id="@+id/web_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black" />
+
+    <LinearLayout
+        android:id="@+id/placeholder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF161616"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/placeholder_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#99FFFFFF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="@string/placeholder_title"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/placeholder_settings"
+            style="@style/Widget.AppCompat.Button.Colored"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/open_settings" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progress"
+        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_gravity="top"
+        android:indeterminate="false"
+        android:max="100"
+        android:progressTint="@color/accent"
+        android:progressBackgroundTint="#00000000"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/error_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#CC000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="16dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/error_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#FFFFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/error_message"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textColor="#B3FFFFFF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/error_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/error_retry"
+                style="@style/Widget.AppCompat.Button.Colored"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/reload_now" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <HorizontalScrollView
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/toolbar_height"
+        android:layout_gravity="bottom"
+        android:background="@color/toolbar_background"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp">
+
+            <ImageButton android:id="@+id/tb_back" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_back" android:src="@drawable/ic_back" />
+            <ImageButton android:id="@+id/tb_forward" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_forward" android:src="@drawable/ic_forward" />
+            <ImageButton android:id="@+id/tb_reload" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_reload" android:src="@drawable/ic_reload" />
+            <ImageButton android:id="@+id/tb_hard_reload" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_hard_reload" android:src="@drawable/ic_hard_reload" />
+            <ImageButton android:id="@+id/tb_home" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_home" android:src="@drawable/ic_home" />
+            <ImageButton android:id="@+id/tb_zoom_out" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_zoom_out" android:src="@drawable/ic_zoom_out" />
+            <TextView
+                android:id="@+id/tb_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxWidth="160dp"
+                android:minWidth="48dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="#CCFFFFFF"
+                android:textSize="13sp" />
+            <ImageButton android:id="@+id/tb_zoom_in" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_zoom_in" android:src="@drawable/ic_zoom_in" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:background="#55FFFFFF" />
+
+            <ImageButton android:id="@+id/tb_reload_all" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_reload_all" android:src="@drawable/ic_reload_all" />
+            <ImageButton android:id="@+id/tb_settings" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_settings" android:src="@drawable/ic_settings" />
+            <ImageButton android:id="@+id/tb_close" style="@style/ToolbarButton"
+                android:contentDescription="@string/tb_close" android:src="@drawable/ic_close" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <ImageView
+        android:id="@+id/handle"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="6dp"
+        android:alpha="0.45"
+        android:background="@drawable/bg_handle"
+        android:contentDescription="@string/tb_show"
+        android:padding="6dp"
+        android:src="@drawable/ic_more"
+        android:visibility="gone" />
+</merge>
