@@ -6,11 +6,11 @@ plugins {
 val keystorePath: String? = System.getenv("DUOVIEW_KEYSTORE_PATH")
 
 android {
-    namespace = "app.duoview"
+    namespace = "de.techkev.duoview"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.duoview"
+        applicationId = "de.techkev.duoview"
         minSdk = 28
         targetSdk = 36
         versionCode = (System.getenv("DUOVIEW_VERSION_CODE") ?: "1").toInt()

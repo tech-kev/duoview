@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="toolbar_height">44dp</dimen>
+    <dimen name="clock_bar_height">28dp</dimen>
 
     <style name="ToolbarButton">
         <item name="android:layout_width">40dp</item>

@@ -1,12 +1,12 @@
 # DuoView
 
-Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu einem festen Anzeigegerät für zwei Webseiten macht. Die beiden Seiten laufen im Querformat nebeneinander im Vollbild, getrennt durch einen verschiebbaren Balken. DuoView läuft als Launcher und erholt sich selbst von WLAN-Aussetzern, Server-Neustarts und abgestürzten WebView-Prozessen.
+Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu einem festen Anzeigegerät für zwei Webseiten macht. Die beiden Seiten laufen im Querformat nebeneinander im Vollbild, getrennt durch einen verschiebbaren Balken. Darüber zeigt eine schmale Leiste Datum und Uhrzeit. DuoView übernimmt die Home-Taste und erholt sich selbst von WLAN-Aussetzern, Server-Neustarts und abgestürzten WebView-Prozessen.
 
 ![Hauptansicht mit eingeblendeter Werkzeugleiste links](screenshots/hauptansicht-werkzeugleiste.png)
 
-| Fehler mit automatischem Neuladen | Einstellungen |
-|---|---|
-| ![Fehler-Overlay](screenshots/fehler-overlay.png) | ![Einstellungen](screenshots/einstellungen.png) |
+| Ziehen zum Neuladen | Fehler mit automatischem Neuladen | Einstellungen |
+|---|---|---|
+| ![Ziehen zum Neuladen](screenshots/ziehen-zum-neuladen.png) | ![Fehler-Overlay](screenshots/fehler-overlay.png) | ![Einstellungen](screenshots/einstellungen.png) |
 
 *Aufgenommen im Emulator mit Fire-HD-8-Profil (Android 9, 1280×800, 213 dpi) und zwei lokalen Testseiten.*
 
@@ -14,11 +14,15 @@ Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu ei
 
 - Zwei WebViews links/rechts, **Trennbalken** ziehbar (20–80 %), Doppeltipp = 50/50, Verhältnis wird gespeichert
 - **Vollbild** (Immersive Sticky), Querformat, Bildschirm bleibt an
-- **Werkzeugleiste pro Seite** über den kleinen Griff unten in der äußeren Ecke: Zurück, Vor, Neu laden, Neu laden ohne Cache, Startseite, Zoom −/+, Beide neu laden, Einstellungen. Modi: automatisch ausblenden, immer sichtbar, nie
+- **Datum und Uhrzeit** in einer schmalen Leiste oben (abschaltbar)
+- **Ziehen zum Neuladen:** Seite oben nach unten ziehen. Funktioniert auch bei Web-Apps, die in einem eigenen Container scrollen, und auf dem Fehler-Overlay (abschaltbar)
+- **Werkzeugleiste pro Seite** über den kleinen Griff (anfangs unten in der äußeren Ecke, lässt sich frei verschieben, die Position wird gespeichert): Zurück, Vor, Neu laden, Neu laden ohne Cache, Startseite, Zoom −/+, Beide neu laden, Einstellungen. Modi: automatisch ausblenden, immer sichtbar, nie
 - **Robust:** Auto-Reload bei Ladefehlern (5 s → 10 s → … → max. 60 s), bei HTTP 5xx und wenn das WLAN zurückkommt; optional periodischer Reload; abgestürzte Renderer werden neu aufgebaut statt die App zu crashen
 - Optional pro Seite: selbstsignierte Zertifikate akzeptieren, HTTP-Basic-Auth, Desktop-Ansicht, Zoom, Textgröße
 - Einstellungen auf Deutsch, optional mit **PIN**; Konfiguration als JSON exportieren/importieren
-- **Ausbruch:** Fire-Launcher öffnen, Standard-Launcher ändern, Android-Einstellungen, App beenden
+- **Home-Taste führt zu DuoView**, obwohl Fire OS keinen fremden Launcher zulässt (über eine Bedienungshilfe, siehe unten)
+- **Schnellzugriff** ganz oben in den Einstellungen: [Obtainium](https://github.com/ImranR98/Obtainium) öffnen, z. B. für App-Updates
+- **Ausbruch:** Fire-Launcher öffnen, Android-Einstellungen, App beenden
 - Startet nach dem Booten von selbst (abschaltbar)
 
 ## Installieren
@@ -29,24 +33,32 @@ Fertige, signierte APK: unter [Releases](../../releases) die neueste `duoview-x.
 adb install -r duoview-1.0.0.apk
 ```
 
-> Release- und Debug-APK sind unterschiedlich signiert. Wer von der einen zur anderen wechselt, muss vorher deinstallieren: `adb uninstall app.duoview`.
+> Release- und Debug-APK sind unterschiedlich signiert. Wer von der einen zur anderen wechselt, muss vorher deinstallieren: `adb uninstall de.techkev.duoview`.
 
-### Als Launcher setzen
+> Bis Version 1.0.1 hieß das Paket `app.duoview`. Die neue Version wird daneben als eigene App installiert. Vorher in der alten Version die Konfiguration exportieren, danach die alte App entfernen (`adb uninstall app.duoview`) und in der neuen importieren.
+
+### Home-Taste zu DuoView
+
+Fire OS lässt keinen fremden Standard-Launcher zu und ignoriert auch `cmd package set-home-activity`. Die Home-Taste öffnet immer den Fire-Launcher. DuoView bringt deshalb eine Bedienungshilfe mit, die nur bemerkt, wann der Fire-Launcher erscheint, und dann DuoView wieder nach vorne holt. Fensterinhalte und andere Apps sieht sie nicht.
+
+Einschalten per adb (einmalig, bleibt auch nach Updates und Neustarts aktiv):
 
 ```bash
-adb shell cmd package set-home-activity app.duoview/.MainActivity
+adb shell settings put secure enabled_accessibility_services de.techkev.duoview/.HomeRedirectService
+adb shell settings put secure accessibility_enabled 1
 ```
 
-Danach führt die Home-Taste zu DuoView. Ohne adb geht es auch auf dem Tablet: Drückt man nach der Installation Home, bietet Android beide Launcher zur Auswahl an. Fire OS unterdrückt diese Auswahl aber oft, dann bleibt der adb-Weg. Auch ohne diesen Schritt startet DuoView nach dem Einschalten von selbst. Das übernimmt der Boot-Receiver, abschaltbar unter Einstellungen → Verhalten.
+Oder auf dem Tablet: DuoView-Einstellungen → Startbildschirm → **Home-Taste übernehmen** → in den Bedienungshilfen „DuoView als Startbildschirm“ einschalten. Der Eintrag in den DuoView-Einstellungen zeigt an, ob die Bedienungshilfe aktiv ist.
+
+Nach einem Druck auf Home lässt Android Apps erst nach rund 5 s wieder eine Ansicht öffnen. So lange deckt DuoView den Fire-Launcher mit „DuoView wird geöffnet …“ ab, danach ist DuoView wieder da. Nach dem Einschalten des Tablets kommt DuoView ohne diese Wartezeit, dafür sorgen Bedienungshilfe und Boot-Receiver.
 
 ### Zurück zum Fire-Launcher
 
-Auf dem Tablet: Einstellungen → System / Ausbruch → **Fire-Launcher öffnen** (einmalig) oder **Standard-Launcher ändern** (dauerhaft).
-
-Per adb:
+- **Einmalig:** Einstellungen → System / Ausbruch → **Fire-Launcher öffnen**. Die Home-Taste bleibt dann beim Fire-Launcher, bis DuoView wieder geöffnet wird (App-Symbol).
+- **Dauerhaft:** Einstellungen → Startbildschirm → **Home-Taste zu DuoView umleiten** ausschalten, oder die Bedienungshilfe abschalten:
 
 ```bash
-adb shell cmd package set-home-activity com.amazon.firelauncher/.Launcher
+adb shell settings delete secure enabled_accessibility_services
 ```
 
 DuoView deaktiviert oder versteckt den Fire-Launcher nie.
@@ -55,7 +67,7 @@ DuoView deaktiviert oder versteckt den Fire-Launcher nie.
 
 **5× schnell (innerhalb von 3 s) oben rechts in die Ecke tippen** öffnet die Einstellungen. Das funktioniert immer, auch wenn die Werkzeugleiste auf „nie“ steht.
 
-PIN vergessen? `adb shell pm clear app.duoview` setzt die App komplett zurück, alle Einstellungen gehen dabei verloren.
+PIN vergessen? `adb shell pm clear de.techkev.duoview` setzt die App komplett zurück, alle Einstellungen gehen dabei verloren.
 
 ## Bauen
 
@@ -79,11 +91,12 @@ GitHub Actions baut bei jedem Push Tests und Debug-APK (als Artefakt). Bei einem
 
 | Pfad | Inhalt |
 |---|---|
-| `logic/` | Reine Logik mit Unit-Tests: Teilungsrechnung, URL-Prüfung, Backoff, Eckentipp-Erkennung, PIN-Hash, Desktop-UA |
+| `logic/` | Reine Logik mit Unit-Tests: Teilungsrechnung, URL-Prüfung, Backoff, Eckentipp-Erkennung, Ziehen-zum-Neuladen-Geste, PIN-Hash, Desktop-UA |
 | `config/` | `ConfigSchema` (Schlüssel, Typen, Defaults), `ConfigJson` (Export/Import, getestet), `Config` (SharedPreferences) |
 | `ui/` | `SplitLayout` + `DividerView` (Balken), `PaneView` (WebView, Leiste, Fehler/Retry), `NetworkWatcher` |
 | `settings/` | Einstellungsseite (`PreferenceFragmentCompat`) mit PIN-Sperre |
-| `MainActivity`, `BootReceiver` | Launcher-Activity und Autostart |
+| `MainActivity`, `BootReceiver` | Hauptansicht mit Uhrzeit-Leiste und Autostart |
+| `HomeRedirectService` | Bedienungshilfe, die nach der Home-Taste DuoView statt des Fire-Launchers zeigt |
 
 Fehlersuche auf dem Gerät: Die Debug-APK erlaubt Remote-Debugging der WebViews über `chrome://inspect` am PC (Tablet per USB mit adb).
 
@@ -91,12 +104,14 @@ Fehlersuche auf dem Gerät: Die Debug-APK erlaubt Remote-Debugging der WebViews 
 
 1. **Erster Start:** Einstellungen öffnen sich automatisch. Beide Adressen und Beschriftungen eintragen, zurück: Beide Seiten laden nebeneinander, ohne Status- und Navigationsleiste.
 2. **Balken:** Ziehen ändert die Teilung (beim Loslassen), Doppeltipp setzt 50/50. Nach App-Neustart bleibt die Teilung erhalten. Optional „Live-Ziehen“ ausprobieren und schauen, ob es ruckelt.
-3. **Werkzeugleiste:** Griff unten links bzw. rechts antippen. Zurück/Vor, Neu laden, Startseite und Zoom −/+ funktionieren. Die Leiste blendet sich nach 5 s aus.
-4. **Live-Daten:** Beide Seiten bleiben über längere Zeit (Stunden) aktuell, die WebSockets laufen weiter.
-5. **WLAN aus/an:** WLAN ausschalten, eine Seite neu laden → Fehler-Overlay mit Countdown. WLAN an → die Seite lädt sofort von selbst.
-6. **Server-Neustart:** Planer- oder Waage-Server neu starten → Overlay → die Seite kommt automatisch zurück. Lädt die Seite nach dem Neustart nicht neu, „Regelmäßig neu laden“ aktivieren.
-7. **Neustart des Tablets:** DuoView startet von selbst, mit und ohne gesetzten Launcher.
-8. **Home-Taste** (wenn Launcher gesetzt): führt zu DuoView, offene Einstellungen schließen sich.
-9. **Zurück-Taste:** navigiert in der zuletzt berührten Seite zurück und verlässt die App nie.
-10. **Ausbruch:** Notausgang-Geste → Einstellungen → „Fire-Launcher öffnen“ und „Standard-Launcher ändern“ testen. PIN setzen, Einstellungen erneut öffnen → PIN wird abgefragt.
-11. **Export/Import:** Konfiguration exportieren, eine Adresse ändern, wieder importieren.
+3. **Werkzeugleiste:** Griff unten links bzw. rechts antippen. Zurück/Vor, Neu laden, Startseite und Zoom −/+ funktionieren. Die Leiste blendet sich nach 5 s aus. Griff an eine andere Stelle ziehen: Er bleibt dort, auch nach einem Neustart der App.
+4. **Ziehen zum Neuladen:** Seite ganz oben nach unten ziehen, bis der Kreis blau wird, loslassen → die Seite lädt neu. Ist die Seite nach unten gescrollt, scrollt Ziehen nur zurück und lädt nicht neu.
+5. **Datum und Uhrzeit:** Leiste oben zeigt das aktuelle Datum und die Uhrzeit, abschaltbar unter Layout.
+6. **Live-Daten:** Beide Seiten bleiben über längere Zeit (Stunden) aktuell, die WebSockets laufen weiter.
+7. **WLAN aus/an:** WLAN ausschalten, eine Seite neu laden → Fehler-Overlay mit Countdown. WLAN an → die Seite lädt sofort von selbst.
+8. **Server-Neustart:** Planer- oder Waage-Server neu starten → Overlay → die Seite kommt automatisch zurück. Lädt die Seite nach dem Neustart nicht neu, „Regelmäßig neu laden“ aktivieren.
+9. **Neustart des Tablets:** DuoView startet von selbst, mit und ohne Bedienungshilfe.
+10. **Home-Taste** (Bedienungshilfe an): kurz „DuoView wird geöffnet …“, dann DuoView; offene Einstellungen schließen sich.
+11. **Zurück-Taste:** navigiert in der zuletzt berührten Seite zurück und verlässt die App nie.
+12. **Ausbruch:** Notausgang-Geste → Einstellungen → „Fire-Launcher öffnen“: Home bleibt beim Fire-Launcher. DuoView übers App-Symbol öffnen: Home führt wieder zu DuoView. PIN setzen, Einstellungen erneut öffnen → PIN wird abgefragt.
+13. **Export/Import:** Konfiguration exportieren, eine Adresse ändern, wieder importieren.

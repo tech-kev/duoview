@@ -112,6 +112,19 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- Ziehen zum Neuladen; Position und Drehung setzt PaneView. -->
+    <ImageView
+        android:id="@+id/pull_indicator"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/bg_pull"
+        android:contentDescription="@string/tb_reload"
+        android:elevation="4dp"
+        android:padding="8dp"
+        android:src="@drawable/ic_reload"
+        android:visibility="gone" />
+
     <HorizontalScrollView
         android:id="@+id/toolbar"
         android:layout_width="match_parent"

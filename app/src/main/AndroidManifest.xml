@@ -9,6 +9,9 @@
     <!-- Nur für Android 11+ relevant (Paket-Sichtbarkeit); Fire OS 7 braucht es nicht, schadet aber nicht. -->
     <queries>
         <package android:name="com.amazon.firelauncher" />
+        <!-- Schnellzugriff „Obtainium öffnen“ -->
+        <package android:name="dev.imranr.obtainium" />
+        <package android:name="dev.imranr.obtainium.fdroid" />
     </queries>
 
     <application
@@ -51,6 +54,23 @@
             android:exported="false"
             android:label="@string/settings_title"
             android:theme="@style/Theme.DuoView.Settings" />
+
+        <!--
+            Fire OS ignoriert fremde Standard-Launcher. Diese Bedienungshilfe holt DuoView zurück,
+            sobald der Fire-Launcher erscheint (Home-Taste, nach dem Booten).
+        -->
+        <service
+            android:name=".HomeRedirectService"
+            android:exported="true"
+            android:label="@string/home_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_home" />
+        </service>
 
         <receiver
             android:name=".BootReceiver"

@@ -3,6 +3,13 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <PreferenceCategory app:title="Schnellzugriff" app:iconSpaceReserved="false">
+        <Preference
+            app:key="open_obtainium"
+            app:title="Obtainium öffnen"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="Seiten" app:iconSpaceReserved="false">
         <EditTextPreference
             app:key="left_url"
@@ -63,6 +70,11 @@
             app:key="live_drag"
             app:title="Live-Ziehen"
             app:summary="Seiten passen sich schon beim Ziehen an. Aus = nur der Balken bewegt sich, angewandt wird beim Loslassen (flüssiger)."
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="clock_bar"
+            app:title="Datum und Uhrzeit oben"
+            app:summary="Schmale Leiste über beiden Seiten"
             app:iconSpaceReserved="false" />
         <ListPreference
             app:key="orientation"
@@ -166,6 +178,11 @@
             app:title="Nach dem Einschalten starten"
             app:summary="Öffnet DuoView nach dem Hochfahren, auch wenn Fire OS die Launcher-Wahl ignoriert"
             app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="pull_to_refresh"
+            app:title="Ziehen zum Neuladen"
+            app:summary="Seite oben nach unten ziehen lädt sie neu"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Verbindung links" app:iconSpaceReserved="false">
@@ -248,11 +265,23 @@
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="Startbildschirm" app:iconSpaceReserved="false">
+        <Preference
+            app:key="home_service"
+            app:title="Home-Taste übernehmen"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="redirect_home"
+            app:title="Home-Taste zu DuoView umleiten"
+            app:summary="Wirkt nur, wenn die Bedienungshilfe oben eingeschaltet ist"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="System / Ausbruch" app:iconSpaceReserved="false">
         <Preference
             app:key="open_fire_launcher"
             app:title="Fire-Launcher öffnen"
-            app:summary="Startet den normalen Fire-Startbildschirm"
+            app:summary="Startet den normalen Fire-Startbildschirm. Die Home-Taste bleibt dort, bis DuoView wieder geöffnet wird."
             app:iconSpaceReserved="false" />
         <Preference
             app:key="change_launcher"
@@ -265,7 +294,7 @@
         <Preference
             app:key="exit_app"
             app:title="App beenden"
-            app:summary="Ist DuoView Standard-Launcher, startet Android es beim Home-Button wieder"
+            app:summary="Bei eingeschalteter Home-Umleitung holt die Home-Taste DuoView wieder zurück"
             app:iconSpaceReserved="false" />
         <Preference
             app:key="version"
