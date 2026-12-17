@@ -17,7 +17,7 @@ Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu ei
 - **Datum, Akkustand und Uhrzeit** in einer schmalen Leiste oben (abschaltbar; Akku wird unter 15 % rot, beim Laden mit Blitz)
 - **Ziehen zum Neuladen:** Seite oben nach unten ziehen. Funktioniert auch bei Web-Apps, die in einem eigenen Container scrollen, und auf dem Fehler-Overlay (abschaltbar)
 - **Werkzeugleiste pro Seite** über den kleinen Griff (anfangs unten in der äußeren Ecke, lässt sich frei verschieben, die Position wird gespeichert): Zurück, Vor, Neu laden, Neu laden ohne Cache, Startseite, Zoom −/+, Beide neu laden, Einstellungen. Modi: automatisch ausblenden, immer sichtbar, nie
-- **Robust:** Auto-Reload bei Ladefehlern (5 s → 10 s → … → max. 60 s), bei HTTP 5xx und wenn das WLAN zurückkommt; optional periodischer Reload; abgestürzte Renderer werden neu aufgebaut statt die App zu crashen
+- **Robust:** Auto-Reload bei Ladefehlern (5 s → 10 s → … → max. 60 s), bei HTTP 5xx und wenn das WLAN zurückkommt; beide Seiten laden neu, wenn das Display mindestens 1 Minute aus war (abschaltbar); optional periodischer Reload; abgestürzte Renderer werden neu aufgebaut statt die App zu crashen
 - Optional pro Seite: selbstsignierte Zertifikate akzeptieren, HTTP-Basic-Auth, Desktop-Ansicht, Zoom, Textgröße
 - Einstellungen auf Deutsch, optional mit **PIN**; Konfiguration als JSON exportieren/importieren
 - **Home-Taste führt zu DuoView**, obwohl Fire OS keinen fremden Launcher zulässt (über eine Bedienungshilfe, siehe unten)
@@ -134,7 +134,7 @@ Fehlersuche auf dem Gerät: Die Debug-APK erlaubt Remote-Debugging der WebViews 
 3. **Werkzeugleiste:** Griff unten links bzw. rechts antippen. Zurück/Vor, Neu laden, Startseite und Zoom −/+ funktionieren. Die Leiste blendet sich nach 5 s aus. Griff an eine andere Stelle ziehen: Er bleibt dort, auch nach einem Neustart der App.
 4. **Ziehen zum Neuladen:** Seite ganz oben nach unten ziehen, bis der Kreis blau wird, loslassen → die Seite lädt neu. Ist die Seite nach unten gescrollt, scrollt Ziehen nur zurück und lädt nicht neu.
 5. **Leiste oben:** zeigt Datum, Akkustand und Uhrzeit. Ladekabel ab- und anstecken: Das Akkusymbol wechselt zwischen normal und Blitz. Abschaltbar unter Layout.
-6. **Live-Daten:** Beide Seiten bleiben über längere Zeit (Stunden) aktuell, die WebSockets laufen weiter.
+6. **Live-Daten:** Beide Seiten bleiben über längere Zeit (Stunden) aktuell, die WebSockets laufen weiter. Display mit der Ein-/Aus-Taste für mindestens 1 Minute ausschalten, wieder ein: Beide Seiten laden neu und zeigen aktuelle Daten. Kurz aus und gleich wieder an lädt nicht neu.
 7. **WLAN aus/an:** WLAN ausschalten, eine Seite neu laden → Fehler-Overlay mit Countdown. WLAN an → die Seite lädt sofort von selbst.
 8. **Server-Neustart:** Planer- oder Waage-Server neu starten → Overlay → die Seite kommt automatisch zurück. Lädt die Seite nach dem Neustart nicht neu, „Regelmäßig neu laden“ aktivieren.
 9. **Neustart des Tablets:** DuoView startet von selbst, mit und ohne Bedienungshilfe.

@@ -82,6 +82,7 @@ class Config(private val prefs: SharedPreferences) {
     val clockBar get() = bool(Keys.CLOCK_BAR)
     val keepScreenOn get() = bool(Keys.KEEP_SCREEN_ON)
     val reloadOnNetwork get() = bool(Keys.RELOAD_ON_NETWORK)
+    val reloadOnScreenOn get() = bool(Keys.RELOAD_ON_SCREEN_ON)
     val startOnBoot get() = bool(Keys.START_ON_BOOT)
     val redirectHome get() = bool(Keys.REDIRECT_HOME)
 

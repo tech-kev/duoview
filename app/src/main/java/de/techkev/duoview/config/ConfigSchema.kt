@@ -42,6 +42,7 @@ object Keys {
     const val KEEP_SCREEN_ON = "keep_screen_on"
     const val AUTO_RELOAD_ON_ERROR = "auto_reload_on_error"
     const val RELOAD_ON_NETWORK = "reload_on_network"
+    const val RELOAD_ON_SCREEN_ON = "reload_on_screen_on"
     const val START_ON_BOOT = "start_on_boot"
     const val PULL_TO_REFRESH = "pull_to_refresh"
     const val REDIRECT_HOME = "redirect_home"
@@ -85,6 +86,7 @@ object ConfigSchema {
         Setting(Keys.KEEP_SCREEN_ON, SettingType.BOOLEAN, true),
         Setting(Keys.AUTO_RELOAD_ON_ERROR, SettingType.BOOLEAN, true),
         Setting(Keys.RELOAD_ON_NETWORK, SettingType.BOOLEAN, true),
+        Setting(Keys.RELOAD_ON_SCREEN_ON, SettingType.BOOLEAN, true),
         Setting(Keys.START_ON_BOOT, SettingType.BOOLEAN, true),
         Setting(Keys.PULL_TO_REFRESH, SettingType.BOOLEAN, true),
         Setting(Keys.REDIRECT_HOME, SettingType.BOOLEAN, true),

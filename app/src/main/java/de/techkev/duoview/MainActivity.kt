@@ -9,6 +9,7 @@ import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.format.DateFormat
 import android.view.MotionEvent
 import android.view.View
@@ -25,6 +26,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import de.techkev.duoview.config.Config
 import de.techkev.duoview.config.Side
 import de.techkev.duoview.logic.CornerTapDetector
+import de.techkev.duoview.logic.ScreenOffTimer
 import de.techkev.duoview.settings.SettingsActivity
 import de.techkev.duoview.ui.DividerView
 import de.techkev.duoview.ui.NetworkWatcher
@@ -48,6 +50,7 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val cornerTaps = CornerTapDetector(requiredTaps = 5, windowMs = 3_000)
     private var network: NetworkWatcher? = null
+    private val screenOff = ScreenOffTimer()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,6 +82,11 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
         })
 
         applyConfig()
+        // Für die ganze Lebensdauer, nicht nur onStart/onStop: Beim Ausschalten wird die Activity gestoppt.
+        registerReceiver(screenReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        })
 
         if (config.isFirstRun) {
             config.markFirstRunDone()
@@ -121,6 +129,7 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(screenReceiver)
         mainHandler.removeCallbacksAndMessages(null)
         panes.values.forEach { it.destroy() }
         super.onDestroy()
@@ -163,6 +172,17 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = showBattery(intent)
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val now = SystemClock.elapsedRealtime()
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> screenOff.onScreenOff(now)
+                // Nach längerem Aus sind WebSockets oft still abgerissen, ohne dass die Seite einen Fehler zeigt.
+                Intent.ACTION_SCREEN_ON -> if (screenOff.onScreenOn(now) && config.reloadOnScreenOn) reloadAll()
+            }
+        }
     }
 
     private fun showBattery(intent: Intent) {
