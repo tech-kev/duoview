@@ -26,7 +26,8 @@ import de.techkev.duoview.config.Config
  * sind Starts durch die App, die gerade vorne ist. Deshalb tippt der Dienst das DuoView-Symbol im
  * Fire-Launcher an: Der Launcher startet DuoView sofort, und der zurückgehaltene eigene Start wird
  * dabei ebenfalls freigegeben. Findet er kein Symbol, bleibt der eigene Start (nach 5 s) als Rückfall;
- * so lange deckt ein Overlay den Fire-Launcher ab, damit dort niemand etwas antippt.
+ * dann deckt ab 1 s ein Overlay den Fire-Launcher ab, damit dort niemand etwas antippt. Greift der
+ * Klick (typisch nach 0,5 s), erscheint das Overlay gar nicht erst.
  *
  * Ausnahme: Nach „Fire-Launcher öffnen“ ruht die Umleitung, bis DuoView wieder angezeigt wird.
  */
@@ -49,7 +50,10 @@ class HomeRedirectService : AccessibilityService() {
         val now = SystemClock.uptimeMillis()
         if (now - lastRedirect < 500) return
         lastRedirect = now
-        showOverlay()
+        handler.removeCallbacksAndMessages(OVERLAY_TOKEN)
+        handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN)
+        // Overlay nur, wenn der Klick nicht greift; sonst würde es bei jedem Home kurz aufblitzen.
+        handler.postAtTime(::showOverlay, OVERLAY_TOKEN, now + OVERLAY_DELAY_MS)
         try {
             startActivity(
                 Intent(this, MainActivity::class.java)
@@ -61,10 +65,10 @@ class HomeRedirectService : AccessibilityService() {
             return
         }
         // Der Baum des Launchers ist beim ersten Ereignis evtl. noch nicht fertig: mehrmals versuchen.
-        handler.removeCallbacksAndMessages(CLICK_TOKEN)
+        // Nach einem Treffer nur die weiteren Klicks streichen, das verzögerte Overlay bleibt als Netz.
         for (delay in CLICK_DELAYS_MS) {
-            handler.postAtTime({ if (clickDuoViewIcon()) handler.removeCallbacksAndMessages(CLICK_TOKEN) },
-                CLICK_TOKEN, SystemClock.uptimeMillis() + delay)
+            handler.postAtTime({ if (clickDuoViewIcon()) handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN) },
+                CLICK_RETRY_TOKEN, now + delay)
         }
     }
 
@@ -112,7 +116,8 @@ class HomeRedirectService : AccessibilityService() {
 
     private fun removeOverlay() {
         handler.removeCallbacks(removeOverlayRunnable)
-        handler.removeCallbacksAndMessages(CLICK_TOKEN)
+        handler.removeCallbacksAndMessages(OVERLAY_TOKEN)
+        handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN)
         val view = overlay ?: return
         overlay = null
         try {
@@ -134,7 +139,13 @@ class HomeRedirectService : AccessibilityService() {
         private const val TAG = "DuoView"
         private const val OVERLAY_MAX_MS = 8_000L
         private val CLICK_DELAYS_MS = longArrayOf(0, 150, 400, 800)
-        private val CLICK_TOKEN = Any()
+        private const val OVERLAY_DELAY_MS = 1_000L
+
+        /** Verzögertes Overlay einer Umleitung. */
+        private val OVERLAY_TOKEN = Any()
+
+        /** Klickversuche einer Umleitung. */
+        private val CLICK_RETRY_TOKEN = Any()
         const val FIRE_LAUNCHER_PACKAGE = "com.amazon.firelauncher"
 
         private var instance: HomeRedirectService? = null

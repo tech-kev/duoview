@@ -48,9 +48,18 @@ adb shell settings put secure enabled_accessibility_services de.techkev.duoview/
 adb shell settings put secure accessibility_enabled 1
 ```
 
+**Nach dem Update von 1.2.0 oder älter** braucht die Bedienungshilfe neue Rechte (Symbol im Fire-Launcher lesen). Android übernimmt sie erst, wenn der Dienst neu gebunden wird. Denselben Wert nochmal zu setzen reicht dafür nicht, erst auf `null` und dann zurück:
+
+```bash
+adb shell settings put secure enabled_accessibility_services null
+adb shell settings put secure enabled_accessibility_services de.techkev.duoview/.HomeRedirectService
+```
+
+Prüfen: `adb shell dumpsys accessibility | grep -i duoview` muss `capabilities=1` zeigen. Ohne adb geht es auch am Tablet: Bedienungshilfe einmal aus- und wieder einschalten.
+
 Oder auf dem Tablet: DuoView-Einstellungen → Startbildschirm → **Home-Taste übernehmen** → in den Bedienungshilfen „DuoView als Startbildschirm“ einschalten. Der Eintrag in den DuoView-Einstellungen zeigt an, ob die Bedienungshilfe aktiv ist.
 
-Nach einem Druck auf Home lässt Android Apps erst nach 5 s wieder eine Ansicht öffnen. Ausgenommen ist der Launcher selbst. Deshalb tippt die Bedienungshilfe im Fire-Launcher das DuoView-Symbol an, und DuoView erscheint sofort. Dafür muss das **DuoView-Symbol auf der ersten Seite des Fire-Startbildschirms** liegen. Findet die Bedienungshilfe kein Symbol, kommt DuoView nach 5 s; so lange deckt „DuoView wird geöffnet …“ den Fire-Launcher ab. Nach dem Einschalten des Tablets kommt DuoView ohne diese Wartezeit, dafür sorgen Bedienungshilfe und Boot-Receiver.
+Nach einem Druck auf Home lässt Android Apps erst nach 5 s wieder eine Ansicht öffnen. Ausgenommen ist der Launcher selbst. Deshalb tippt die Bedienungshilfe im Fire-Launcher das DuoView-Symbol an, und DuoView erscheint sofort. Dafür muss das **DuoView-Symbol auf der ersten Seite des Fire-Startbildschirms** liegen. Gemessen am Fire HD 8: rund 0,5 s von Home bis DuoView. Findet die Bedienungshilfe kein Symbol, kommt DuoView nach 5 s; ab 1 s deckt dann „DuoView wird geöffnet …“ den Fire-Launcher ab. Nach dem Einschalten des Tablets kommt DuoView ohne diese Wartezeit, dafür sorgen Bedienungshilfe und Boot-Receiver.
 
 #### Sofort statt nach 5 s: Fire-Launcher abschalten
 
@@ -129,7 +138,7 @@ Fehlersuche auf dem Gerät: Die Debug-APK erlaubt Remote-Debugging der WebViews 
 7. **WLAN aus/an:** WLAN ausschalten, eine Seite neu laden → Fehler-Overlay mit Countdown. WLAN an → die Seite lädt sofort von selbst.
 8. **Server-Neustart:** Planer- oder Waage-Server neu starten → Overlay → die Seite kommt automatisch zurück. Lädt die Seite nach dem Neustart nicht neu, „Regelmäßig neu laden“ aktivieren.
 9. **Neustart des Tablets:** DuoView startet von selbst, mit und ohne Bedienungshilfe.
-10. **Home-Taste** (Bedienungshilfe an): kurz „DuoView wird geöffnet …“, dann DuoView; offene Einstellungen schließen sich.
+10. **Home-Taste** (Bedienungshilfe an): Der Fire-Launcher blitzt kurz auf, nach rund 0,5 s ist DuoView wieder da, ohne „DuoView wird geöffnet …“. Offene Einstellungen schließen sich.
 11. **Zurück-Taste:** navigiert in der zuletzt berührten Seite zurück und verlässt die App nie.
 12. **Ausbruch:** Notausgang-Geste → Einstellungen → „Fire-Launcher öffnen“: Home bleibt beim Fire-Launcher. DuoView übers App-Symbol öffnen: Home führt wieder zu DuoView. PIN setzen, Einstellungen erneut öffnen → PIN wird abgefragt.
 13. **Export/Import:** Konfiguration exportieren, eine Adresse ändern, wieder importieren.
