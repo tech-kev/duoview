@@ -107,6 +107,11 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
         enterImmersive()
     }
 
+    override fun onPause() {
+        super.onPause()
+        HomeRedirectService.onDuoViewHidden()
+    }
+
     override fun onStop() {
         super.onStop()
         unregisterReceiver(batteryReceiver)

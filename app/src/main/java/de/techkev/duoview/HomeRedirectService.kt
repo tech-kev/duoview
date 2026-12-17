@@ -24,10 +24,13 @@ import de.techkev.duoview.config.Config
  *
  * Nach der Home-Taste hält Android Activity-Starts von Apps 5 s zurück (stopAppSwitches). Ausgenommen
  * sind Starts durch die App, die gerade vorne ist. Deshalb tippt der Dienst das DuoView-Symbol im
- * Fire-Launcher an: Der Launcher startet DuoView sofort, und der zurückgehaltene eigene Start wird
- * dabei ebenfalls freigegeben. Findet er kein Symbol, bleibt der eigene Start (nach 5 s) als Rückfall;
- * dann deckt ab 1 s ein Overlay den Fire-Launcher ab, damit dort niemand etwas antippt. Greift der
- * Klick (typisch nach 0,5 s), erscheint das Overlay gar nicht erst.
+ * Fire-Launcher an: Der Launcher startet DuoView sofort (gemessen rund 0,5 s).
+ *
+ * Kein eigener Start parallel zum Klick: Android würde ihn zurückhalten und nach dem Launcher-Start
+ * doch noch ausführen. Dieser zweite Start auf die schon sichtbare Activity hinterlässt auf Fire OS ein
+ * Standbild (SnapshotStartingWindow), das nie verschwindet. Deshalb startet der Dienst DuoView nur als
+ * Rückfall selbst, wenn es nach dem Klick nicht vorne ist; dann deckt ein Overlay den Fire-Launcher
+ * ab, bis der zurückgehaltene Start durchkommt.
  *
  * Ausnahme: Nach „Fire-Launcher öffnen“ ruht die Umleitung, bis DuoView wieder angezeigt wird.
  */
@@ -50,10 +53,33 @@ class HomeRedirectService : AccessibilityService() {
         val now = SystemClock.uptimeMillis()
         if (now - lastRedirect < 500) return
         lastRedirect = now
-        handler.removeCallbacksAndMessages(OVERLAY_TOKEN)
+        handler.removeCallbacksAndMessages(FALLBACK_TOKEN)
         handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN)
-        // Overlay nur, wenn der Klick nicht greift; sonst würde es bei jedem Home kurz aufblitzen.
-        handler.postAtTime(::showOverlay, OVERLAY_TOKEN, now + OVERLAY_DELAY_MS)
+        // Der Baum des Launchers ist beim ersten Ereignis evtl. noch nicht fertig: mehrmals versuchen.
+        for (delay in CLICK_DELAYS_MS) {
+            handler.postAtTime({
+                if (clickDuoViewIcon()) {
+                    handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN)
+                    // Klick hat gegriffen: Rückfall nur, falls DuoView auch nach längerer Zeit nicht vorne ist.
+                    scheduleFallback(SystemClock.uptimeMillis() + FALLBACK_AFTER_CLICK_MS)
+                }
+            }, CLICK_RETRY_TOKEN, now + delay)
+        }
+        scheduleFallback(now + FALLBACK_MS)
+    }
+
+    private fun scheduleFallback(atUptimeMs: Long) {
+        handler.removeCallbacksAndMessages(FALLBACK_TOKEN)
+        handler.postAtTime(::fallbackStart, FALLBACK_TOKEN, atUptimeMs)
+    }
+
+    /** Rückfall ohne Symbol-Klick: eigener Start, kommt nach Androids 5-s-Sperre durch. */
+    private fun fallbackStart() {
+        handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN)
+        if (duoViewResumed) return
+        val config = Config.of(this)
+        if (!config.redirectHome || config.fireLauncherAllowed) return
+        showOverlay()
         try {
             startActivity(
                 Intent(this, MainActivity::class.java)
@@ -62,13 +88,6 @@ class HomeRedirectService : AccessibilityService() {
         } catch (t: Throwable) {
             Log.w(TAG, "Umleitung zu DuoView fehlgeschlagen", t)
             removeOverlay()
-            return
-        }
-        // Der Baum des Launchers ist beim ersten Ereignis evtl. noch nicht fertig: mehrmals versuchen.
-        // Nach einem Treffer nur die weiteren Klicks streichen, das verzögerte Overlay bleibt als Netz.
-        for (delay in CLICK_DELAYS_MS) {
-            handler.postAtTime({ if (clickDuoViewIcon()) handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN) },
-                CLICK_RETRY_TOKEN, now + delay)
         }
     }
 
@@ -116,7 +135,7 @@ class HomeRedirectService : AccessibilityService() {
 
     private fun removeOverlay() {
         handler.removeCallbacks(removeOverlayRunnable)
-        handler.removeCallbacksAndMessages(OVERLAY_TOKEN)
+        handler.removeCallbacksAndMessages(FALLBACK_TOKEN)
         handler.removeCallbacksAndMessages(CLICK_RETRY_TOKEN)
         val view = overlay ?: return
         overlay = null
@@ -139,10 +158,11 @@ class HomeRedirectService : AccessibilityService() {
         private const val TAG = "DuoView"
         private const val OVERLAY_MAX_MS = 8_000L
         private val CLICK_DELAYS_MS = longArrayOf(0, 150, 400, 800)
-        private const val OVERLAY_DELAY_MS = 1_000L
+        private const val FALLBACK_MS = 1_000L
+        private const val FALLBACK_AFTER_CLICK_MS = 3_000L
 
-        /** Verzögertes Overlay einer Umleitung. */
-        private val OVERLAY_TOKEN = Any()
+        /** Rückfall-Start einer Umleitung. */
+        private val FALLBACK_TOKEN = Any()
 
         /** Klickversuche einer Umleitung. */
         private val CLICK_RETRY_TOKEN = Any()
@@ -150,9 +170,18 @@ class HomeRedirectService : AccessibilityService() {
 
         private var instance: HomeRedirectService? = null
 
-        /** Von MainActivity.onResume: DuoView ist vorne, das Overlay kann weg. */
+        /** Ist MainActivity gerade im Vordergrund? Verhindert einen zweiten Start auf die sichtbare Activity. */
+        private var duoViewResumed = false
+
+        /** Von MainActivity.onResume: DuoView ist vorne, Overlay und Rückfall können weg. */
         fun onDuoViewShown() {
+            duoViewResumed = true
             instance?.removeOverlay()
+        }
+
+        /** Von MainActivity.onPause. */
+        fun onDuoViewHidden() {
+            duoViewResumed = false
         }
 
         /** Ist die Bedienungshilfe in den Android-Einstellungen eingeschaltet? */
