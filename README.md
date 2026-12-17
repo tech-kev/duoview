@@ -39,7 +39,7 @@ adb install -r duoview-1.0.0.apk
 
 ### Home-Taste zu DuoView
 
-Fire OS lässt keinen fremden Standard-Launcher zu und ignoriert auch `cmd package set-home-activity`. Die Home-Taste öffnet immer den Fire-Launcher. DuoView bringt deshalb eine Bedienungshilfe mit, die nur bemerkt, wann der Fire-Launcher erscheint, und dann DuoView wieder nach vorne holt. Fensterinhalte und andere Apps sieht sie nicht.
+Fire OS lässt keinen fremden Standard-Launcher zu und ignoriert auch `cmd package set-home-activity`. Die Home-Taste öffnet immer den Fire-Launcher. DuoView bringt deshalb eine Bedienungshilfe mit, die bemerkt, wann der Fire-Launcher erscheint, und dann DuoView wieder nach vorne holt. Im Fire-Launcher sucht sie nur das DuoView-Symbol, andere Apps wertet sie nicht aus.
 
 Einschalten per adb (einmalig, bleibt auch nach Updates und Neustarts aktiv):
 
@@ -50,7 +50,7 @@ adb shell settings put secure accessibility_enabled 1
 
 Oder auf dem Tablet: DuoView-Einstellungen → Startbildschirm → **Home-Taste übernehmen** → in den Bedienungshilfen „DuoView als Startbildschirm“ einschalten. Der Eintrag in den DuoView-Einstellungen zeigt an, ob die Bedienungshilfe aktiv ist.
 
-Nach einem Druck auf Home lässt Android Apps erst nach rund 5 s wieder eine Ansicht öffnen. So lange deckt DuoView den Fire-Launcher mit „DuoView wird geöffnet …“ ab, danach ist DuoView wieder da. Nach dem Einschalten des Tablets kommt DuoView ohne diese Wartezeit, dafür sorgen Bedienungshilfe und Boot-Receiver.
+Nach einem Druck auf Home lässt Android Apps erst nach 5 s wieder eine Ansicht öffnen. Ausgenommen ist der Launcher selbst. Deshalb tippt die Bedienungshilfe im Fire-Launcher das DuoView-Symbol an, und DuoView erscheint sofort. Dafür muss das **DuoView-Symbol auf der ersten Seite des Fire-Startbildschirms** liegen. Findet die Bedienungshilfe kein Symbol, kommt DuoView nach 5 s; so lange deckt „DuoView wird geöffnet …“ den Fire-Launcher ab. Nach dem Einschalten des Tablets kommt DuoView ohne diese Wartezeit, dafür sorgen Bedienungshilfe und Boot-Receiver.
 
 #### Sofort statt nach 5 s: Fire-Launcher abschalten
 

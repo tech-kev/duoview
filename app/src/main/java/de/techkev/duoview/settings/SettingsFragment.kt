@@ -327,7 +327,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun updateHomeServiceSummary() {
         val pref = findPreference<Preference>("home_service") ?: return
         pref.summary = if (HomeRedirectService.isEnabled(requireContext())) {
-            "Aktiv: Die Home-Taste führt zu DuoView."
+            "Aktiv: Die Home-Taste führt zu DuoView. Sofort klappt das, wenn das DuoView-Symbol auf der ersten Seite des Fire-Startbildschirms liegt, sonst nach 5 s."
         } else {
             "Aus. Fire OS erlaubt keinen anderen Startbildschirm, deshalb übernimmt DuoView die Home-Taste " +
                 "über eine Bedienungshilfe. Tippen → Bedienungshilfen → „${getString(R.string.home_service_label)}“ einschalten.\n" +

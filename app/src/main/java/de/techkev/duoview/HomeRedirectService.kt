@@ -14,15 +14,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import de.techkev.duoview.config.Config
 
 /**
  * Fire OS lässt keinen fremden Standard-Launcher zu: Die Home-Taste öffnet immer den Fire-Launcher.
- * Diese Bedienungshilfe sieht nur Fenster des Fire-Launchers (Filter in accessibility_home.xml)
+ * Diese Bedienungshilfe sieht nur Fensterwechsel des Fire-Launchers (Filter in accessibility_home.xml)
  * und holt DuoView zurück, sobald er erscheint.
  *
- * Nach der Home-Taste hält Android Activity-Starts von Apps bis zu 5 s zurück. So lange deckt
- * ein Overlay den Fire-Launcher ab, damit dort niemand etwas antippt.
+ * Nach der Home-Taste hält Android Activity-Starts von Apps 5 s zurück (stopAppSwitches). Ausgenommen
+ * sind Starts durch die App, die gerade vorne ist. Deshalb tippt der Dienst das DuoView-Symbol im
+ * Fire-Launcher an: Der Launcher startet DuoView sofort, und der zurückgehaltene eigene Start wird
+ * dabei ebenfalls freigegeben. Findet er kein Symbol, bleibt der eigene Start (nach 5 s) als Rückfall;
+ * so lange deckt ein Overlay den Fire-Launcher ab, damit dort niemand etwas antippt.
  *
  * Ausnahme: Nach „Fire-Launcher öffnen“ ruht die Umleitung, bis DuoView wieder angezeigt wird.
  */
@@ -54,7 +58,31 @@ class HomeRedirectService : AccessibilityService() {
         } catch (t: Throwable) {
             Log.w(TAG, "Umleitung zu DuoView fehlgeschlagen", t)
             removeOverlay()
+            return
         }
+        // Der Baum des Launchers ist beim ersten Ereignis evtl. noch nicht fertig: mehrmals versuchen.
+        handler.removeCallbacksAndMessages(CLICK_TOKEN)
+        for (delay in CLICK_DELAYS_MS) {
+            handler.postAtTime({ if (clickDuoViewIcon()) handler.removeCallbacksAndMessages(CLICK_TOKEN) },
+                CLICK_TOKEN, SystemClock.uptimeMillis() + delay)
+        }
+    }
+
+    /** Tippt im Fire-Launcher das DuoView-Symbol an. true, wenn ein Klick ausgelöst wurde. */
+    private fun clickDuoViewIcon(): Boolean {
+        val label = getString(R.string.app_name)
+        val roots = windows.mapNotNull { it.root }.ifEmpty { listOfNotNull(rootInActiveWindow) }
+        for (root in roots) {
+            if (root.packageName?.toString() != FIRE_LAUNCHER_PACKAGE) continue
+            // Treffer enthalten auch abgeschnittene, nicht klickbare Bilder: nur klickbare, sichtbare
+            // Knoten, die genau DuoView heißen („DuoView“ oder „DuoView, Element 1 von 2“).
+            val target = root.findAccessibilityNodeInfosByText(label).firstOrNull { node ->
+                val name = (node.text ?: node.contentDescription)?.toString().orEmpty()
+                node.isClickable && node.isVisibleToUser && (name == label || name.startsWith("$label,"))
+            } ?: continue
+            if (target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+        }
+        return false
     }
 
     private fun showOverlay() {
@@ -67,7 +95,9 @@ class HomeRedirectService : AccessibilityService() {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_FULLSCREEN,
+            // NOT_FOCUSABLE: Der Fire-Launcher bleibt aktives Fenster, damit sein Symbol erreichbar ist.
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_FULLSCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.OPAQUE,
         )
         try {
@@ -82,6 +112,7 @@ class HomeRedirectService : AccessibilityService() {
 
     private fun removeOverlay() {
         handler.removeCallbacks(removeOverlayRunnable)
+        handler.removeCallbacksAndMessages(CLICK_TOKEN)
         val view = overlay ?: return
         overlay = null
         try {
@@ -102,6 +133,8 @@ class HomeRedirectService : AccessibilityService() {
     companion object {
         private const val TAG = "DuoView"
         private const val OVERLAY_MAX_MS = 8_000L
+        private val CLICK_DELAYS_MS = longArrayOf(0, 150, 400, 800)
+        private val CLICK_TOKEN = Any()
         const val FIRE_LAUNCHER_PACKAGE = "com.amazon.firelauncher"
 
         private var instance: HomeRedirectService? = null

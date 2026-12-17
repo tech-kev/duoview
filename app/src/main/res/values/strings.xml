@@ -31,7 +31,7 @@
     <string name="battery_level">%1$d %%</string>
 
     <string name="home_service_label">DuoView als Startbildschirm</string>
-    <string name="home_service_description">Fire OS erlaubt keinen anderen Startbildschirm. Eingeschaltet öffnet die Home-Taste DuoView statt des Fire-Launchers. DuoView sieht dabei nur, wann der Fire-Launcher erscheint, keine Inhalte und keine anderen Apps.</string>
+    <string name="home_service_description">Fire OS erlaubt keinen anderen Startbildschirm. Eingeschaltet öffnet die Home-Taste DuoView statt des Fire-Launchers. DuoView sieht dabei nur, wann der Fire-Launcher erscheint, und tippt dort das DuoView-Symbol an. Andere Apps werden nicht ausgewertet.</string>
 
     <string name="home_overlay_text">DuoView wird geöffnet …</string>
 
