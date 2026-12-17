@@ -28,6 +28,7 @@
     <string name="error_loading">Wird geladen …</string>
     <string name="error_no_auto_reload">Automatisches Neuladen ist ausgeschaltet.</string>
     <string name="zoom_value">%1$d %%</string>
+    <string name="battery_level">%1$d %%</string>
 
     <string name="home_service_label">DuoView als Startbildschirm</string>
     <string name="home_service_description">Fire OS erlaubt keinen anderen Startbildschirm. Eingeschaltet öffnet die Home-Taste DuoView statt des Fire-Launchers. DuoView sieht dabei nur, wann der Fire-Launcher erscheint, keine Inhalte und keine anderen Apps.</string>

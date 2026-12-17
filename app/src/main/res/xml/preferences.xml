@@ -73,8 +73,8 @@
             app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat
             app:key="clock_bar"
-            app:title="Datum und Uhrzeit oben"
-            app:summary="Schmale Leiste über beiden Seiten"
+            app:title="Leiste oben"
+            app:summary="Datum, Akkustand und Uhrzeit über beiden Seiten"
             app:iconSpaceReserved="false" />
         <ListPreference
             app:key="orientation"

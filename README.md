@@ -1,6 +1,6 @@
 # DuoView
 
-Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu einem festen Anzeigegerät für zwei Webseiten macht. Die beiden Seiten laufen im Querformat nebeneinander im Vollbild, getrennt durch einen verschiebbaren Balken. Darüber zeigt eine schmale Leiste Datum und Uhrzeit. DuoView übernimmt die Home-Taste und erholt sich selbst von WLAN-Aussetzern, Server-Neustarts und abgestürzten WebView-Prozessen.
+Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu einem festen Anzeigegerät für zwei Webseiten macht. Die beiden Seiten laufen im Querformat nebeneinander im Vollbild, getrennt durch einen verschiebbaren Balken. Darüber zeigt eine schmale Leiste Datum, Akkustand und Uhrzeit. DuoView übernimmt die Home-Taste und erholt sich selbst von WLAN-Aussetzern, Server-Neustarts und abgestürzten WebView-Prozessen.
 
 ![Hauptansicht mit eingeblendeter Werkzeugleiste links](screenshots/hauptansicht-werkzeugleiste.png)
 
@@ -14,7 +14,7 @@ Android-App, die ein **Amazon Fire HD 8 (10. Gen, Fire OS 7 / Android 9)** zu ei
 
 - Zwei WebViews links/rechts, **Trennbalken** ziehbar (20–80 %), Doppeltipp = 50/50, Verhältnis wird gespeichert
 - **Vollbild** (Immersive Sticky), Querformat, Bildschirm bleibt an
-- **Datum und Uhrzeit** in einer schmalen Leiste oben (abschaltbar)
+- **Datum, Akkustand und Uhrzeit** in einer schmalen Leiste oben (abschaltbar; Akku wird unter 15 % rot, beim Laden mit Blitz)
 - **Ziehen zum Neuladen:** Seite oben nach unten ziehen. Funktioniert auch bei Web-Apps, die in einem eigenen Container scrollen, und auf dem Fehler-Overlay (abschaltbar)
 - **Werkzeugleiste pro Seite** über den kleinen Griff (anfangs unten in der äußeren Ecke, lässt sich frei verschieben, die Position wird gespeichert): Zurück, Vor, Neu laden, Neu laden ohne Cache, Startseite, Zoom −/+, Beide neu laden, Einstellungen. Modi: automatisch ausblenden, immer sichtbar, nie
 - **Robust:** Auto-Reload bei Ladefehlern (5 s → 10 s → … → max. 60 s), bei HTTP 5xx und wenn das WLAN zurückkommt; optional periodischer Reload; abgestürzte Renderer werden neu aufgebaut statt die App zu crashen
@@ -51,6 +51,24 @@ adb shell settings put secure accessibility_enabled 1
 Oder auf dem Tablet: DuoView-Einstellungen → Startbildschirm → **Home-Taste übernehmen** → in den Bedienungshilfen „DuoView als Startbildschirm“ einschalten. Der Eintrag in den DuoView-Einstellungen zeigt an, ob die Bedienungshilfe aktiv ist.
 
 Nach einem Druck auf Home lässt Android Apps erst nach rund 5 s wieder eine Ansicht öffnen. So lange deckt DuoView den Fire-Launcher mit „DuoView wird geöffnet …“ ab, danach ist DuoView wieder da. Nach dem Einschalten des Tablets kommt DuoView ohne diese Wartezeit, dafür sorgen Bedienungshilfe und Boot-Receiver.
+
+#### Sofort statt nach 5 s: Fire-Launcher abschalten
+
+Die 5 s Wartezeit setzt Android selbst nach jedem Druck auf Home. Umgehen lässt sie sich nur, wenn DuoView der einzige Startbildschirm ist. Dafür den Fire-Launcher per adb abschalten:
+
+```bash
+adb shell pm disable-user --user 0 com.amazon.firelauncher
+```
+
+Danach öffnet Home sofort DuoView. Bietet Android beim ersten Druck auf Home eine Auswahl an, DuoView mit „Immer“ wählen. Die Bedienungshilfe kann an bleiben, sie hat dann nichts mehr zu tun.
+
+Folgen: Der Fire-Launcher ist weg, bis er wieder eingeschaltet wird. „Fire-Launcher öffnen“ in den Einstellungen zeigt dann nur den Befehl dafür an. Andere Apps und die Android-Einstellungen sind weiter über die DuoView-Einstellungen erreichbar (Schnellzugriff, System / Ausbruch). Vor dem Deinstallieren von DuoView den Fire-Launcher wieder einschalten, sonst hat das Tablet keinen Startbildschirm:
+
+```bash
+adb shell pm enable com.amazon.firelauncher
+```
+
+Lehnt Fire OS das Abschalten ab („Cannot disable …“), bleibt es bei der Bedienungshilfe mit 5 s Wartezeit.
 
 ### Zurück zum Fire-Launcher
 
@@ -95,7 +113,7 @@ GitHub Actions baut bei jedem Push Tests und Debug-APK (als Artefakt). Bei einem
 | `config/` | `ConfigSchema` (Schlüssel, Typen, Defaults), `ConfigJson` (Export/Import, getestet), `Config` (SharedPreferences) |
 | `ui/` | `SplitLayout` + `DividerView` (Balken), `PaneView` (WebView, Leiste, Fehler/Retry), `NetworkWatcher` |
 | `settings/` | Einstellungsseite (`PreferenceFragmentCompat`) mit PIN-Sperre |
-| `MainActivity`, `BootReceiver` | Hauptansicht mit Uhrzeit-Leiste und Autostart |
+| `MainActivity`, `BootReceiver` | Hauptansicht mit Leiste (Datum, Akku, Uhrzeit) und Autostart |
 | `HomeRedirectService` | Bedienungshilfe, die nach der Home-Taste DuoView statt des Fire-Launchers zeigt |
 
 Fehlersuche auf dem Gerät: Die Debug-APK erlaubt Remote-Debugging der WebViews über `chrome://inspect` am PC (Tablet per USB mit adb).
@@ -106,7 +124,7 @@ Fehlersuche auf dem Gerät: Die Debug-APK erlaubt Remote-Debugging der WebViews 
 2. **Balken:** Ziehen ändert die Teilung (beim Loslassen), Doppeltipp setzt 50/50. Nach App-Neustart bleibt die Teilung erhalten. Optional „Live-Ziehen“ ausprobieren und schauen, ob es ruckelt.
 3. **Werkzeugleiste:** Griff unten links bzw. rechts antippen. Zurück/Vor, Neu laden, Startseite und Zoom −/+ funktionieren. Die Leiste blendet sich nach 5 s aus. Griff an eine andere Stelle ziehen: Er bleibt dort, auch nach einem Neustart der App.
 4. **Ziehen zum Neuladen:** Seite ganz oben nach unten ziehen, bis der Kreis blau wird, loslassen → die Seite lädt neu. Ist die Seite nach unten gescrollt, scrollt Ziehen nur zurück und lädt nicht neu.
-5. **Datum und Uhrzeit:** Leiste oben zeigt das aktuelle Datum und die Uhrzeit, abschaltbar unter Layout.
+5. **Leiste oben:** zeigt Datum, Akkustand und Uhrzeit. Ladekabel ab- und anstecken: Das Akkusymbol wechselt zwischen normal und Blitz. Abschaltbar unter Layout.
 6. **Live-Daten:** Beide Seiten bleiben über längere Zeit (Stunden) aktuell, die WebSockets laufen weiter.
 7. **WLAN aus/an:** WLAN ausschalten, eine Seite neu laden → Fehler-Overlay mit Countdown. WLAN an → die Seite lädt sofort von selbst.
 8. **Server-Neustart:** Planer- oder Waage-Server neu starten → Overlay → die Seite kommt automatisch zurück. Lädt die Seite nach dem Neustart nicht neu, „Regelmäßig neu laden“ aktivieren.

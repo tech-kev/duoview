@@ -1,7 +1,11 @@
 package de.techkev.duoview
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
+import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -12,6 +16,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextClock
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -84,6 +89,8 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
     override fun onStart() {
         super.onStart()
         panes.values.forEach { it.setActive(true) }
+        // Sticky-Broadcast: liefert den aktuellen Stand sofort, danach jede Änderung.
+        registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let(::showBattery)
         network = NetworkWatcher(this) {
             if (config.reloadOnNetwork) panes.values.forEach { it.onNetworkAvailable() }
         }.also { it.start() }
@@ -102,6 +109,7 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
 
     override fun onStop() {
         super.onStop()
+        unregisterReceiver(batteryReceiver)
         network?.stop()
         network = null
         panes.values.forEach { it.setActive(false) }
@@ -146,6 +154,33 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
 
         val ui = config.paneUi()
         panes.forEach { (side, pane) -> pane.applyConfig(config.pane(side), ui) }
+    }
+
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = showBattery(intent)
+    }
+
+    private fun showBattery(intent: Intent) {
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        val view = clockBar.findViewById<TextView>(R.id.battery)
+        if (level < 0 || scale <= 0) {
+            view.visibility = View.GONE
+            return
+        }
+        val percent = level * 100 / scale
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+        view.visibility = View.VISIBLE
+        view.text = getString(R.string.battery_level, percent)
+        // Rot, wenn der Akku bald leer ist und nicht lädt.
+        val color = if (!charging && percent <= LOW_BATTERY_PERCENT) 0xFFFF6E6E.toInt() else 0xCCFFFFFF.toInt()
+        view.setTextColor(color)
+        val icon = getDrawable(if (charging) R.drawable.ic_battery_charging else R.drawable.ic_battery)?.mutate()
+        val size = (16 * resources.displayMetrics.density).toInt()
+        icon?.setBounds(0, 0, size, size)
+        icon?.setTint(color)
+        view.setCompoundDrawables(icon, null, null, null)
     }
 
     /** Formate nach Gerätesprache, z. B. „Mittwoch, 17. Dezember 2026“ und „17:45“. */
@@ -200,5 +235,6 @@ class MainActivity : AppCompatActivity(), PaneView.Host {
 
     companion object {
         private const val CORNER_DP = 72
+        private const val LOW_BATTERY_PERCENT = 15
     }
 }

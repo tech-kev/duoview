@@ -18,6 +18,17 @@
         android:textColor="#CCFFFFFF"
         android:textSize="14sp" />
 
+    <TextView
+        android:id="@+id/battery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:drawablePadding="2dp"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:textColor="#CCFFFFFF"
+        android:textSize="14sp" />
+
     <TextClock
         android:id="@+id/clock_time"
         android:layout_width="wrap_content"

@@ -3,6 +3,7 @@ package de.techkev.duoview.settings
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
@@ -339,6 +340,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun setupSystem() {
         onClick("open_fire_launcher") { openFireLauncher() }
+        if (fireLauncherDisabled()) {
+            findPreference<Preference>("open_fire_launcher")?.summary =
+                "Der Fire-Launcher ist per adb abgeschaltet, DuoView ist der einzige Startbildschirm. Wieder einschalten:\n$FIRE_LAUNCHER_ENABLE"
+        }
         findPreference<Preference>("change_launcher")?.summary =
             "Öffnet die Android-Auswahl für den Startbildschirm. Fire OS bietet sie meist nicht an. " +
                 "Dauerhaft zurück zum Fire-Launcher: oben „Home-Taste zu DuoView umleiten“ ausschalten."
@@ -363,7 +368,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
+    private fun fireLauncherDisabled(): Boolean = try {
+        !requireContext().packageManager.getApplicationInfo(FIRE_LAUNCHER_PACKAGE, 0).enabled
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
     private fun openFireLauncher() {
+        if (fireLauncherDisabled()) {
+            toast("Der Fire-Launcher ist abgeschaltet. Wieder einschalten: $FIRE_LAUNCHER_ENABLE")
+            return
+        }
         // Sonst holt HomeRedirectService DuoView sofort zurück.
         config.setFireLauncherAllowed(true)
         val explicit = Intent(Intent.ACTION_MAIN)
@@ -414,6 +429,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         const val TAG = "DuoView"
         const val FIRE_LAUNCHER_PACKAGE = HomeRedirectService.FIRE_LAUNCHER_PACKAGE
         val OBTAINIUM_PACKAGES = listOf("dev.imranr.obtainium", "dev.imranr.obtainium.fdroid")
+        const val FIRE_LAUNCHER_ENABLE = "adb shell pm enable $FIRE_LAUNCHER_PACKAGE"
         const val HOME_SERVICE_ID = "${BuildConfig.APPLICATION_ID}/.HomeRedirectService"
     }
 }
